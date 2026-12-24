@@ -44,23 +44,23 @@ optional arguments:
 
 Filtering options:
   -d DOMAIN, --domain DOMAIN
-                        Domain name to filter DNS queries on (Allowlist principle, multiple can be specified.)
+                        Domain name or IPv6 address/subnet to filter DNS queries on (Allowlist principle, multiple can be specified.)
   -b DOMAIN, --blocklist DOMAIN, --blacklist DOMAIN
-                        Domain name to filter DNS queries on (Blocklist principle, multiple can be specified.)
+                        Domain name or IPv6 address/subnet to filter DNS queries on (Blocklist principle, multiple can be specified.)
   -hw DOMAIN, -ha DOMAIN, --host-allowlist DOMAIN, --host-whitelist DOMAIN
-                        Hostname (FQDN) to filter DHCPv6 queries on (Allowlist principle, multiple can be specified.)
+                        Hostname (FQDN) or IPv6 address/subnet to filter DHCPv6 and DNS queries on (Allowlist principle, multiple can be specified.)
   -hb DOMAIN, --host-blocklist DOMAIN, --host-blacklist DOMAIN
-                        Hostname (FQDN) to filter DHCPv6 queries on (Blocklist principle, multiple can be specified.)
+                        Hostname (FQDN) or IPv6 address/subnet to filter DHCPv6 and DNS queries on (Blocklist principle, multiple can be specified.)
   --ignore-nofqdn       Ignore DHCPv6 queries that do not contain the Fully Qualified Domain Name (FQDN) option.
 ```
 
 You can manually override most of the autodetect options (though overriding the MAC address will break things). If the network has some hardware which blocks or detects rogue Router Advertisement messages, you can add the `--no-ra` flag to not broadcast those. Router Advertisements are not needed for mitm6 to work since it relies mainly on DHCPv6 messages.
 
 ### Filtering options
-Several filtering options are available to select which hosts you want to attack and spoof. First there are the `--host-allowlist` and `--host-blocklist` options (or `-hw` and `-hb` for short), which take a (partial) domain as argument. Incoming DHCPv6 requests will be filtered against this list. The property checked is the DHCPv6 FQND option, in which the client provides its hostname. 
-The same applies for DNS requests, for this the `--domain` option (or `-d`) is available, where you can supply which domain(s) you want to spoof. Blocking specific domains is also possible with `--blocklist`/`-b`. Both parameters can be specified multiple times to include/block multiple domains (for example `-d domain.local -d otherdomain.local -b somehost.domain.local -b somehost.otherdomain.local`).
+Several filtering options are available to select which hosts you want to attack and spoof. First there are the `--host-allowlist` and `--host-blocklist` options (or `-hw`/`-ha` and `-hb` for short), which take a (partial) domain or an IPv6 address/CIDR subnet as argument. Incoming DHCPv6 and DNS requests will be filtered against this list based on the client's DHCPv6 FQDN option and IPv6 address.
+The same applies for DNS requests, for this the `--domain` option (or `-d`) is available, where you can supply which domain(s) or client IPv6 address(es)/subnet(s) you want to spoof. Blocking specific domains or client IPv6 addresses/subnets is also possible with `--blocklist`/`-b`. Both parameters can be specified multiple times to include/block multiple entries (for example `-d domain.local -d otherdomain.local -b somehost.domain.local -b fe80::1`).
 
-For both the host and DNS filtering, simple string matching is performed. So if you choose to reply to `wpad`, it will also reply to queries for `wpad.corpdomain.com`. If you want more specific filtering, use both the allowlist and blocklist options, since the blocklist takes precedence over the allowlist.
+For domain and hostname filtering, simple case-insensitive substring matching is performed. For IPv6 addresses and CIDR subnets (such as `fe80::1` or `fe80::/64`), canonical IPv6 network matching is used so compressed, uncompressed, and scoped (`%iface`) forms match reliably. So if you choose to reply to `wpad`, it will also reply to queries for `wpad.corpdomain.com`. If you want more specific filtering, use both the allowlist and blocklist options, since the blocklist takes precedence over the allowlist.
 By default the first domain specified will be used as the DNS search domain, if you explicitliy want to specify this domain yourself use the `--localdomain` option.
 
 ## About network impact and restoring the network
