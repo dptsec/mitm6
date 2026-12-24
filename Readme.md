@@ -5,6 +5,15 @@
 
 mitm6 is a pentesting tool that exploits the default configuration of Windows to take over the default DNS server. It does this by replying to DHCPv6 messages, providing victims with a link-local IPv6 address and setting the attackers host as default DNS server. As DNS server, mitm6 will selectively reply to DNS queries of the attackers choosing and redirect the victims traffic to the attacker machine instead of the legitimate server. For a full explanation of the attack, see our [blog about mitm6](https://blog.fox-it.com/2018/01/11/mitm6-compromising-ipv4-networks-via-ipv6/). Mitm6 is designed to work together with [ntlmrelayx from impacket](https://github.com/CoreSecurity/impacket) for WPAD spoofing and credential relaying.
 
+## About this fork
+This fork of [dirkjanm/mitm6](https://github.com/dirkjanm/mitm6) includes several bug fixes and practical improvements:
+
+- **IPv4 and IPv6 filtering**: Allowlists and blocklists (`-d`, `-b`, `-ha`, `-hb`) now accept single IPv4/IPv6 addresses and CIDR subnets (such as `fe80::1`, `fe80::/64`, or `192.168.1.0/24`) alongside hostnames and domains.
+- **Safer domain matching**: Domain and hostname filters now match on DNS label boundaries and support `*`/`?` wildcards, so `corp.com` no longer accidentally matches `notcorp.com`, while patterns like `dc*` and `*.corp.com` work as expected.
+- **More reliable packet handling**: Fixed crashes caused by incomplete or malformed DHCPv6/DNS packets, `bytes` hostnames in Python 3, IPv6-only interfaces, and missing interface bindings on `SOA` replies.
+- **Cleaner runtime and shutdown**: Disabled Scapy's packet history buffering (`store=0`) to avoid high memory usage on long runs, made Ctrl+C exit immediately instead of waiting for another packet, and hardened `arp.cache` handling (`--arp-cache`).
+- **Simpler installation on modern Python**: Removed legacy Python 2 code and the unmaintained `netifaces` dependency so `mitm6` installs cleanly on current Python 3 releases, backed by an automated test suite.
+
 ## Dependencies and installation
 mitm6 requires Python 3.7+. You can install the requirements with `pip install -r requirements.txt`. mitm6 uses the following packages:
 - Scapy
